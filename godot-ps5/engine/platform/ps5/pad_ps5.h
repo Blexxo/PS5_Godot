@@ -53,14 +53,31 @@ static_assert(sizeof(RawReport) == 120, "scePadRead raw sample ABI changed");
 static_assert(offsetof(RawReport, connected) == 0x4c, "PS5 pad status alignment mismatch");
 static_assert(offsetof(RawReport, timestamp_us) == 0x50, "PS5 pad timestamp ABI mismatch");
 
-class Bridge {
+constexpr int kMaxPads = 4;
+constexpr int32_t kInvalidUserId = -1;
+
+struct LoginUserIdList {
+    int32_t user_id[kMaxPads];
+};
+static_assert(sizeof(LoginUserIdList) == 16, "SceUserServiceLoginUserIdList ABI changed");
+
+struct Slot {
+    int32_t user_id = kInvalidUserId;
     int handle = -1;
-    int initial_user = -1;
     int retry_ticks = 0;
-    bool user_service_owned = false;
     bool connected = false;
     uint32_t last_buttons = 0;
     float last_axes[6] = {0};
+};
+
+class Bridge {
+    Slot slots[kMaxPads]{};
+    int32_t initial_user = kInvalidUserId;
+    int user_scan_ticks = 0;
+    bool user_service_owned = false;
+    void refresh_users();
+    void poll_slot(int dev_idx);
+    void close_slot(int dev_idx);
 public:
     void initialize();
     void poll();

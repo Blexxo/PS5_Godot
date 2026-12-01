@@ -7,6 +7,9 @@
 using namespace ps5_pad;
 int main() {
     static_assert(sizeof(RawReport) == 120);
+    static_assert(sizeof(LoginUserIdList) == 16);
+    static_assert(kMaxPads == 4);
+    static_assert(kInvalidUserId == -1);
     assert(kButtons[0].native_bit == 0x4000u && kButtons[0].godot_button == 0); // Cross
     bool found_up=false, found_touch=false, found_options=false;
     uint32_t used=0;
